@@ -82,10 +82,41 @@ export class AtlasGrid {
       loadMore.className = 'load-more';
       loadMore.textContent = `${t(this.language, 'more')} · ${families.length - visible.length}`;
       loadMore.addEventListener('click', () => {
-        this.visibleCount = visible.length + 60;
-        this.render();
+        this.appendMore(families, grid, loadMore);
       });
       container.append(loadMore);
+    }
+  }
+
+  private appendMore(families: AtlasNode[], grid: HTMLElement, loadMore: HTMLButtonElement): void {
+    const { container } = this.options;
+    const scroller = container.closest<HTMLElement>('.atlas-view');
+    const scrollTop = scroller?.scrollTop;
+    const currentCount = grid.childElementCount;
+    const columnCount = this.columnCount(grid);
+
+    this.visibleCount = currentCount + 60;
+    this.renderedColumns = columnCount;
+    const alignedCount = Math.ceil(this.visibleCount / columnCount) * columnCount;
+    const nextFamilies = families.slice(currentCount, alignedCount);
+    nextFamilies.forEach((family, index) => grid.append(this.card(family, currentCount + index)));
+
+    const visibleCount = currentCount + nextFamilies.length;
+    const count = container.querySelector<HTMLElement>('.atlas-count');
+    if (count) {
+      count.textContent = `${t(this.language, 'showing')} ${visibleCount.toLocaleString()} ${t(this.language, 'of')} ${families.length.toLocaleString()}`;
+    }
+    if (visibleCount >= families.length) {
+      loadMore.remove();
+    } else {
+      loadMore.textContent = `${t(this.language, 'more')} · ${families.length - visibleCount}`;
+    }
+
+    if (scroller && scrollTop !== undefined) {
+      scroller.scrollTop = scrollTop;
+      window.requestAnimationFrame(() => {
+        if (scroller.isConnected) scroller.scrollTop = scrollTop;
+      });
     }
   }
 

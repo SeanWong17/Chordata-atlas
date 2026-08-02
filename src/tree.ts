@@ -33,7 +33,9 @@ const periods = [
   { older: 251.9, younger: 201.4, zh: '三叠纪', en: 'Triassic', color: '#d3bdcb' },
   { older: 201.4, younger: 145, zh: '侏罗纪', en: 'Jurassic', color: '#bad5dc' },
   { older: 145, younger: 66, zh: '白垩纪', en: 'Cretaceous', color: '#dce0a8' },
-  { older: 66, younger: 0, zh: '新生代', en: 'Cenozoic', color: '#ead9a3' }
+  { older: 66, younger: 23.03, zh: '古近纪', en: 'Paleogene', color: '#ead9a3' },
+  { older: 23.03, younger: 2.58, zh: '新近纪', en: 'Neogene', color: '#d8dfb3' },
+  { older: 2.58, younger: 0, zh: '第四纪', en: 'Quaternary', color: '#c7ddd6' }
 ];
 
 export class TreeExplorer {
@@ -99,7 +101,9 @@ export class TreeExplorer {
     const root = d3.hierarchy<VisibleDatum>(visible, datum => datum.children);
     const width = Math.max(920, this.options.scroller.clientWidth || 920);
     const leafCount = Math.max(1, root.leaves().length);
-    const maximumHeight = window.innerWidth >= 1900 ? 2400 : 1900;
+    const maximumHeight = focus.id === 'Chordata'
+      ? Number.POSITIVE_INFINITY
+      : window.innerWidth >= 1900 ? 2400 : 1900;
     const contentHeight = Math.max(leafCount * 34, root.descendants().length * 22);
     const height = Math.max(600, Math.min(maximumHeight, contentHeight + 116));
     const margin = { top: 82, right: 190, bottom: 26, left: 82 };
@@ -158,6 +162,8 @@ export class TreeExplorer {
       })
       .attr('role', 'button')
       .attr('tabindex', 0)
+      .attr('data-node-id', item => item.data.node.id)
+      .attr('data-rank', item => item.data.node.rank)
       .attr('aria-label', item => `${nodeName(item.data.node, this.language)}, ${item.data.node.familyCount} ${t(this.language, 'families')}`)
       .on('click', (_, item) => this.activate(item.data.node))
       .on('keydown', (event, item) => {
@@ -190,21 +196,38 @@ export class TreeExplorer {
     const store = this.options.store;
     const rootNode = store.get(rootId);
     if (!rootNode) throw new Error(`Unknown tree root: ${rootId}`);
-    const maxNodes = window.innerWidth < 720 ? 34 : window.innerWidth >= 1900 ? 96 : 68;
-    const maxDepth = rootId === 'Chordata' ? 4 : 3;
     const included = new Set([rootId]);
     const expanded = new Set<string>();
-    const queue: Array<{ id: string; depth: number }> = [{ id: rootId, depth: 0 }];
-    while (queue.length) {
-      const current = queue.shift();
-      if (!current || current.depth >= maxDepth) continue;
-      const children = store.children(current.id);
-      if (!children.length || included.size + children.length > maxNodes) continue;
-      expanded.add(current.id);
-      children.forEach(child => {
-        included.add(child.id);
-        if (child.kind === 'clade') queue.push({ id: child.id, depth: current.depth + 1 });
-      });
+    if (rootId === 'Chordata') {
+      const queue = [rootId];
+      while (queue.length) {
+        const currentId = queue.shift();
+        if (!currentId) continue;
+        const current = store.get(currentId);
+        if (!current || current.rank === 'order') continue;
+        const children = store.children(currentId);
+        if (!children.length) continue;
+        expanded.add(currentId);
+        children.forEach(child => {
+          included.add(child.id);
+          if (child.kind === 'clade') queue.push(child.id);
+        });
+      }
+    } else {
+      const maxNodes = window.innerWidth < 720 ? 34 : window.innerWidth >= 1900 ? 96 : 68;
+      const maxDepth = 3;
+      const queue: Array<{ id: string; depth: number }> = [{ id: rootId, depth: 0 }];
+      while (queue.length) {
+        const current = queue.shift();
+        if (!current || current.depth >= maxDepth) continue;
+        const children = store.children(current.id);
+        if (!children.length || included.size + children.length > maxNodes) continue;
+        expanded.add(current.id);
+        children.forEach(child => {
+          included.add(child.id);
+          if (child.kind === 'clade') queue.push({ id: child.id, depth: current.depth + 1 });
+        });
+      }
     }
     const compose = (id: string): VisibleDatum => {
       const node = store.get(id);
@@ -236,13 +259,16 @@ export class TreeExplorer {
       const x = scale(older);
       const right = scale(Math.max(0, period.younger));
       const width = Math.max(0, right - x);
-      group.append('rect')
+      const band = group.append('rect')
         .attr('x', x)
         .attr('y', margin.top - 12)
         .attr('width', width)
         .attr('height', height - margin.top - margin.bottom + 12)
-        .attr('fill', period.color);
-      if (width > 64) {
+        .attr('fill', period.color)
+        .attr('data-period', period.en);
+      band.append('title').text(`${this.language === 'zh' ? period.zh : period.en} · ${period.older}-${period.younger} Ma`);
+      const labelThreshold = this.language === 'zh' ? 38 : 52;
+      if (width > labelThreshold) {
         group.append('text')
           .attr('class', 'period-label')
           .attr('x', x + width / 2)

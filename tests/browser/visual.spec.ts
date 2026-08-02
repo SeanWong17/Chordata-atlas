@@ -51,6 +51,14 @@ test('2K layout uses the available canvas without scaling controls', async ({ pa
   await page.locator('[data-intro-enter]').click();
   await expect(page.locator('[data-workspace]')).toHaveClass(/workspace--active/);
   await expect(page.locator('[data-intro]')).toHaveClass(/intro--hidden/);
+  await page.screenshot({ path: '/tmp/chordata-tree-2k.png' });
+  const treeScroller = page.locator('.tree-scroller');
+  const treeScrollRange = await treeScroller.evaluate(element => element.scrollHeight - element.clientHeight);
+  expect(treeScrollRange).toBeGreaterThan(3000);
+  await treeScroller.evaluate(element => { element.scrollTop = (element.scrollHeight - element.clientHeight) / 2; });
+  await page.screenshot({ path: '/tmp/chordata-tree-middle-2k.png' });
+  await treeScroller.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await page.screenshot({ path: '/tmp/chordata-tree-bottom-2k.png' });
   await page.locator('[data-view="atlas"]').click();
   await waitForInitialImages(page, '.family-card img');
   const content = await page.locator('.atlas-content').boundingBox();

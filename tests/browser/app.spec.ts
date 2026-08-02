@@ -12,6 +12,24 @@ test('intro panorama enters the unified tree', async ({ page }) => {
   await expect(page.locator('[data-tree-title]')).toContainText('脊索动物门');
 });
 
+test('the Chordata overview expands every lineage through order rank', async ({ page }) => {
+  await page.goto('/?skipIntro=1');
+  const expectedOrderCount = await page.evaluate(async () => {
+    const response = await fetch('./data/chordata-atlas.json');
+    const data = await response.json() as { nodes: Array<{ rank: string }> };
+    return data.nodes.filter(node => node.rank === 'order').length;
+  });
+
+  await expect(page.locator('.tree-node[data-rank="order"]')).toHaveCount(expectedOrderCount);
+  await expect(page.locator('.tree-node[data-rank="family"]')).toHaveCount(0);
+  await expect(page.locator('.period-bands [data-period="Paleogene"]')).toHaveCount(1);
+  await expect(page.locator('.period-bands [data-period="Neogene"]')).toHaveCount(1);
+  await expect(page.locator('.period-bands [data-period="Quaternary"]')).toHaveCount(1);
+
+  await page.locator('.tree-node[data-node-id="Monotremata"]').click();
+  await expect(page.locator('[data-tree-title]')).toContainText('单孔目');
+});
+
 test('atlas, search, language, and detail drawer work together', async ({ page }) => {
   await page.goto('/?skipIntro=1');
   await page.locator('[data-view="atlas"]').click();
@@ -34,6 +52,27 @@ test('atlas, search, language, and detail drawer work together', async ({ page }
 
   await page.locator('[data-language]').click();
   await expect(page.locator('[data-copy="tree"]')).toHaveText('Phylogeny');
+});
+
+test('loading more families preserves the atlas scroll position', async ({ page }) => {
+  await page.goto('/?skipIntro=1');
+  await page.locator('[data-view="atlas"]').click();
+
+  const scroller = page.locator('.atlas-view');
+  const loadMore = page.locator('.load-more');
+  await loadMore.scrollIntoViewIfNeeded();
+  const initialScrollTop = await scroller.evaluate(element => element.scrollTop);
+  const initialCardCount = await page.locator('.family-card').count();
+  expect(initialScrollTop).toBeGreaterThan(0);
+
+  await loadMore.click();
+  await expect.poll(() => page.locator('.family-card').count()).toBeGreaterThan(initialCardCount);
+  await scroller.evaluate(element => new Promise<void>(resolve => {
+    requestAnimationFrame(() => resolve());
+  }));
+
+  const updatedScrollTop = await scroller.evaluate(element => element.scrollTop);
+  expect(Math.abs(updatedScrollTop - initialScrollTop)).toBeLessThanOrEqual(1);
 });
 
 test('focused tree nodes expose their dedicated description', async ({ page }) => {
