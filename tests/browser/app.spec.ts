@@ -16,12 +16,21 @@ test('the Chordata overview stops non-avian lineages at orders and birds at majo
   await page.goto('/?skipIntro=1');
   const expectedOrderCount = await page.evaluate(async () => {
     const response = await fetch('./data/chordata-atlas.json');
-    const data = await response.json() as { nodes: Array<{ rank: string; majorGroup: string }> };
-    return data.nodes.filter(node => node.rank === 'order' && node.majorGroup !== 'aves').length;
+    const data = await response.json() as {
+      nodes: Array<{ rank: string; majorGroup: string; lineageIds: string[] }>;
+    };
+    return data.nodes.filter(node => (
+      node.rank === 'order'
+      && node.majorGroup !== 'aves'
+      && !node.lineageIds.includes('Percomorpha')
+    )).length;
   });
 
   await expect(page.locator('.tree-node[data-rank="order"]')).toHaveCount(expectedOrderCount);
   await expect(page.locator('.tree-node[data-rank="family"]')).toHaveCount(0);
+  await expect(page.locator('.tree-node[data-node-id="Percomorpha"]')).toHaveCount(1);
+  await expect(page.locator('.tree-node[data-node-id="Ophidiaria"]')).toHaveCount(1);
+  await expect(page.locator('.tree-node[data-node-id="order-Ophidiiformes"]')).toHaveCount(0);
   await expect(page.locator('.tree-node[data-node-id="Palaeognathae"]')).toHaveCount(1);
   await expect(page.locator('.tree-node[data-node-id="Galloanserae"]')).toHaveCount(1);
   await expect(page.locator('.tree-node[data-node-id="Neoaves"]')).toHaveCount(1);
@@ -46,8 +55,9 @@ test('the Chordata overview stops non-avian lineages at orders and birds at majo
   }), orderedNodes);
   expect(verticalPositions.every((position, index) => index === 0 || position > verticalPositions[index - 1])).toBe(true);
 
-  await page.locator('.tree-node[data-node-id="Monotremata"]').click();
-  await expect(page.locator('[data-tree-title]')).toContainText('单孔目');
+  await page.locator('.tree-node[data-node-id="Ophidiaria"]').click();
+  await expect(page.locator('[data-tree-title]')).toContainText('鼬鱼系');
+  await expect(page.locator('.tree-node[data-node-id="order-Ophidiiformes"]')).toHaveCount(1);
 });
 
 test('atlas, search, language, and detail drawer work together', async ({ page }) => {

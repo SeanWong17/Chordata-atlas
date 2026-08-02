@@ -205,7 +205,12 @@ export class TreeExplorer {
         const currentId = queue.shift();
         if (!currentId) continue;
         const current = store.get(currentId);
-        if (!current || current.rank === 'order' || overviewStops.has(current.id)) continue;
+        if (
+          !current
+          || current.rank === 'order'
+          || current.parentId === 'Percomorpha'
+          || overviewStops.has(current.id)
+        ) continue;
         const children = store.children(currentId);
         if (!children.length) continue;
         expanded.add(currentId);
