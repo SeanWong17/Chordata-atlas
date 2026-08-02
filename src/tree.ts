@@ -199,12 +199,13 @@ export class TreeExplorer {
     const included = new Set([rootId]);
     const expanded = new Set<string>();
     if (rootId === 'Chordata') {
+      const overviewStops = new Set(['Palaeognathae', 'Galloanserae', 'Neoaves']);
       const queue = [rootId];
       while (queue.length) {
         const currentId = queue.shift();
         if (!currentId) continue;
         const current = store.get(currentId);
-        if (!current || current.rank === 'order') continue;
+        if (!current || current.rank === 'order' || overviewStops.has(current.id)) continue;
         const children = store.children(currentId);
         if (!children.length) continue;
         expanded.add(currentId);
@@ -229,13 +230,34 @@ export class TreeExplorer {
         });
       }
     }
+    const groupOrder = new Map(store.data.groups.map((group, index) => [group.id, index]));
+    const branchOrderCache = new Map<string, number>();
+    const branchOrder = (id: string): number => {
+      const cached = branchOrderCache.get(id);
+      if (cached !== undefined) return cached;
+      const node = store.get(id);
+      const ownOrder = node ? groupOrder.get(node.majorGroup) ?? -1 : -1;
+      const order = store.children(id).reduce(
+        (maximum, child) => Math.max(maximum, branchOrder(child.id)),
+        ownOrder
+      );
+      branchOrderCache.set(id, order);
+      return order;
+    };
     const compose = (id: string): VisibleDatum => {
       const node = store.get(id);
       if (!node) throw new Error(`Missing visible node: ${id}`);
       const allChildren = store.children(id);
-      const visibleChildren = expanded.has(id)
+      let visibleChildren = expanded.has(id)
         ? allChildren.filter(child => included.has(child.id)).map(child => compose(child.id))
         : undefined;
+      if (rootId === 'Chordata' && visibleChildren) {
+        visibleChildren = visibleChildren.sort((left, right) => (
+          branchOrder(left.node.id) - branchOrder(right.node.id)
+          || right.node.age.visualMya - left.node.age.visualMya
+          || left.node.scientificName.localeCompare(right.node.scientificName)
+        ));
+      }
       return {
         node,
         children: visibleChildren?.length ? visibleChildren : undefined,

@@ -54,7 +54,7 @@ test('2K layout uses the available canvas without scaling controls', async ({ pa
   await page.screenshot({ path: '/tmp/chordata-tree-2k.png' });
   const treeScroller = page.locator('.tree-scroller');
   const treeScrollRange = await treeScroller.evaluate(element => element.scrollHeight - element.clientHeight);
-  expect(treeScrollRange).toBeGreaterThan(3000);
+  expect(treeScrollRange).toBeGreaterThan(2000);
   await treeScroller.evaluate(element => { element.scrollTop = (element.scrollHeight - element.clientHeight) / 2; });
   await page.screenshot({ path: '/tmp/chordata-tree-middle-2k.png' });
   await treeScroller.evaluate(element => { element.scrollTop = element.scrollHeight; });

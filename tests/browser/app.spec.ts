@@ -12,19 +12,39 @@ test('intro panorama enters the unified tree', async ({ page }) => {
   await expect(page.locator('[data-tree-title]')).toContainText('脊索动物门');
 });
 
-test('the Chordata overview expands every lineage through order rank', async ({ page }) => {
+test('the Chordata overview stops non-avian lineages at orders and birds at major clades', async ({ page }) => {
   await page.goto('/?skipIntro=1');
   const expectedOrderCount = await page.evaluate(async () => {
     const response = await fetch('./data/chordata-atlas.json');
-    const data = await response.json() as { nodes: Array<{ rank: string }> };
-    return data.nodes.filter(node => node.rank === 'order').length;
+    const data = await response.json() as { nodes: Array<{ rank: string; majorGroup: string }> };
+    return data.nodes.filter(node => node.rank === 'order' && node.majorGroup !== 'aves').length;
   });
 
   await expect(page.locator('.tree-node[data-rank="order"]')).toHaveCount(expectedOrderCount);
   await expect(page.locator('.tree-node[data-rank="family"]')).toHaveCount(0);
+  await expect(page.locator('.tree-node[data-node-id="Palaeognathae"]')).toHaveCount(1);
+  await expect(page.locator('.tree-node[data-node-id="Galloanserae"]')).toHaveCount(1);
+  await expect(page.locator('.tree-node[data-node-id="Neoaves"]')).toHaveCount(1);
+  await expect(page.locator('.tree-node[data-node-id="Struthioniformes"]')).toHaveCount(0);
   await expect(page.locator('.period-bands [data-period="Paleogene"]')).toHaveCount(1);
   await expect(page.locator('.period-bands [data-period="Neogene"]')).toHaveCount(1);
   await expect(page.locator('.period-bands [data-period="Quaternary"]')).toHaveCount(1);
+
+  const orderedNodes = [
+    'Cephalochordata',
+    'Tunicata',
+    'Myxini',
+    'Chondrichthyes',
+    'Actinopterygii',
+    'Amphibia',
+    'Aves',
+    'Mammalia'
+  ];
+  const verticalPositions = await page.locator('.tree-node').evaluateAll((nodes, ids) => ids.map(id => {
+    const node = nodes.find(item => item.getAttribute('data-node-id') === id) as SVGGElement | undefined;
+    return node?.getCTM()?.f ?? -1;
+  }), orderedNodes);
+  expect(verticalPositions.every((position, index) => index === 0 || position > verticalPositions[index - 1])).toBe(true);
 
   await page.locator('.tree-node[data-node-id="Monotremata"]').click();
   await expect(page.locator('[data-tree-title]')).toContainText('单孔目');
