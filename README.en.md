@@ -2,6 +2,10 @@
 
 **DeepTime Chordata** is an interactive deep-time atlas covering all living chordate families. It joins non-vertebrate chordates, fishes, amphibians, non-avian sauropsids, birds, and mammals into one traceable taxonomic backbone, with 1,236 families and 1,236 representative images.
 
+## Live Demo
+
+Explore the atlas online: <https://seanwong17.github.io/Chordata-atlas/>
+
 ## Open Directly
 
 Double-click `Chordata-atlas.html` in the project root. No Node.js installation or local server is required.

@@ -119,18 +119,18 @@ export async function loadAtlasData(): Promise<AtlasData> {
   if (embedded?.textContent) {
     return resolveAssetPaths(JSON.parse(embedded.textContent) as AtlasData);
   }
-  const response = await fetch('/data/chordata-atlas.json');
+  const response = await fetch('./data/chordata-atlas.json');
   if (!response.ok) throw new Error(`Failed to load atlas data (${response.status})`);
-  return response.json() as Promise<AtlasData>;
+  return resolveAssetPaths(await response.json() as AtlasData);
 }
 
 function resolveAssetPaths(data: AtlasData): AtlasData {
-  if (window.location.protocol !== 'file:') return data;
+  const assetRoot = window.location.protocol === 'file:' ? './public' : '.';
   return {
     ...data,
     nodes: data.nodes.map(node => ({
       ...node,
-      imagePath: node.imagePath ? `./public${node.imagePath}` : ''
+      imagePath: node.imagePath ? `${assetRoot}${node.imagePath}` : ''
     }))
   };
 }

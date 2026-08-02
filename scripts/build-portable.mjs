@@ -20,6 +20,8 @@ function oneAsset(extension) {
 }
 
 const css = oneAsset('.css')
+  .replaceAll('url(../assets/', 'url(./public/assets/')
+  .replaceAll('url(./assets/', 'url(./public/assets/')
   .replaceAll('url(/assets/', 'url(./public/assets/')
   .replace(/<\/style/gi, '<\\/style');
 const javascript = oneAsset('.js').replace(/<\/script/gi, '<\\/script');
