@@ -8,6 +8,16 @@
 
 在线体验：<https://seanwong17.github.io/Chordata-atlas/>
 
+## 项目预览
+
+![生命长卷开场](docs/screenshots/intro-panorama.webp)
+
+*生命长卷开场*
+
+![脊索动物演化树](docs/screenshots/evolution-tree.webp)
+
+*深时演化树主界面*
+
 ## 直接打开
 
 双击项目根目录的 `Chordata-atlas.html` 即可使用，无需安装 Node.js 或启动本地服务器。

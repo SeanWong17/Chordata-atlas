@@ -6,6 +6,16 @@
 
 Explore the atlas online: <https://seanwong17.github.io/Chordata-atlas/>
 
+## Preview
+
+![Opening panorama of chordate life](docs/screenshots/intro-panorama.webp)
+
+*Opening panorama of chordate life*
+
+![Chordate evolutionary tree](docs/screenshots/evolution-tree.webp)
+
+*Deep-time evolutionary tree interface*
+
 ## Open Directly
 
 Double-click `Chordata-atlas.html` in the project root. No Node.js installation or local server is required.
