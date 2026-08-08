@@ -2,6 +2,14 @@
 
 **DeepTime Chordata** is an interactive deep-time atlas covering all living chordate families. It joins non-vertebrate chordates, fishes, amphibians, non-avian sauropsids, birds, and mammals into one traceable taxonomic backbone, with 1,236 families and 1,236 representative images.
 
+## Focused Editions
+
+For a closer look at one lineage, start with one of the focused editions:
+
+- [DeepTime Mammalia](https://github.com/SeanWong17/Mammalia-tree): deep-time mammalian phylogeny
+- [DeepTime Sauropsida](https://github.com/SeanWong17/Sauropsida-tree): deep-time sauropsid phylogeny
+- [DeepTime Amphibia](https://github.com/SeanWong17/Amphibian-tree): living amphibian classification tree
+
 ## Live Demo
 
 Explore the atlas online: <https://seanwong17.github.io/Chordata-atlas/>

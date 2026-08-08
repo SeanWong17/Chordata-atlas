@@ -4,6 +4,14 @@
 
 **脊索生命全景**是一套覆盖现生脊索动物科级类群的交互式深时图谱。项目把基础脊索动物与鱼类、两栖类、非鸟蜥形类、鸟类及哺乳类置于同一个可追溯的分类主干中，共收录 1,236 个科和 1,236 张代表图像。
 
+## 专题版入口
+
+如果你想深入浏览某一条支系，可以从以下专题版开始：
+
+- [DeepTime Mammalia](https://github.com/SeanWong17/Mammalia-tree)：哺乳纲深时演化树
+- [DeepTime Sauropsida](https://github.com/SeanWong17/Sauropsida-tree)：蜥形纲深时演化树
+- [DeepTime Amphibia](https://github.com/SeanWong17/Amphibian-tree)：两栖纲分类树
+
 ## Live Demo
 
 在线体验：<https://seanwong17.github.io/Chordata-atlas/>
